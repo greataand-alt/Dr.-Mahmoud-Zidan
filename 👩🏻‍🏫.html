@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المنصة الهندسية الشاملة لأنظمة القدرة والمحركات والمولدات — Master Suite v10.0</title>
+<style>
+:root{
+  --bg:#030810;--side:#07111e;--panel:#0b1829;--panel2:#0f2035;--line:#1c334d;
+  --txt:#edf5ff;--muted:#88a2bf;--cyan:#4cd8ff;--orange:#ffb354;
+  --green:#63e0a2;--red:#ff6675;--purple:#b691ff;--yellow:#ffe066;
+  --canvas:#050e1a;--inp:#07121f;--hdr:#071220e6;
+}
+body.light{
+  --bg:#f2f6fb;--side:#ffffff;--panel:#ffffff;--panel2:#f4f8fd;--line:#cfdceb;
+  --txt:#112236;--muted:#526982;--cyan:#0077a8;--orange:#c96c00;
+  --green:#0d8a55;--red:#c92a3a;--purple:#6342c7;--yellow:#a88200;
+  --canvas:#f8fbff;--inp:#f1f6fc;--hdr:#ffffffeb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font:12.5px/1.6 system-ui,Segoe UI,Tahoma,Arial}
+.app{display:grid;grid-template-columns:255px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--side);border-left:1px solid var(--line);padding:15px 11px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+html[dir="ltr"] .sidebar{border-left:none;border-right:1px solid var(--line)}
+.brand{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.brand h1{margin:0;font-size:16px;color:var(--txt)}
+.brand span{font-size:10px;color:var(--cyan);font-weight:700}
+.nav{display:grid;gap:5px}
+.nav button{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:10px;padding:10px 11px;cursor:pointer;font-size:12px;font-weight:600;transition:.15s}
+html[dir="ltr"] .nav button{text-align:left}
+.nav button:hover{background:var(--panel2);color:var(--txt)}
+.nav button.active{background:rgba(76,216,255,.15);border-color:var(--cyan);color:var(--txt)}
+.side-foot{margin-top:auto;font-size:10.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.workspace{display:flex;flex-direction:column;min-width:0}
+.topbar{padding:10px 16px;border-bottom:1px solid var(--line);background:var(--hdr);backdrop-filter:blur(10px);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.topbar .title{font-size:14.5px;font-weight:700}
+.topbar .desc{font-size:10.8px;color:var(--muted)}
+.badges{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.pill{padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700;background:rgba(76,216,255,.12);color:var(--cyan);border:1px solid var(--cyan)}
+.pill.live{border-color:var(--green);color:var(--green);background:rgba(99,224,162,.12)}
+button.top-btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:11px;font-weight:700}
+button.top-btn:hover{border-color:var(--cyan)}
+.view{padding:13px;display:none;gap:11px}
+.view.active{display:block}
+.grid-2{display:grid;grid-template-columns:340px minmax(0,1fr);gap:11px}
+.main-2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.wide{grid-column:1/-1}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 6px 20px #0002}
+.panel h2{font-size:13px;margin:0 0 8px;color:var(--txt);border-bottom:1px solid var(--line);padding-bottom:5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.group{background:var(--inp);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:7px}
+.group h3{margin:0 0 4px;font-size:11.2px;color:var(--cyan)}
+.ctrl{margin:4px 0}
+.ctrl label{display:flex;justify-content:space-between;font-size:10.8px;color:var(--muted)}
+.ctrl output{color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--cyan);height:4px;margin:2px 0}
+select{width:100%;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12px;font-weight:600;margin-bottom:5px}
+.tog{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--txt);margin-top:4px}
+.btn-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+button.ui{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:5px 9px;cursor:pointer;font-size:10.8px;font-weight:600}
+button.ui:hover,button.ui.active{border-color:var(--cyan);background:rgba(76,216,255,.15)}
+button.fault{background:#3d131b;border-color:var(--red);color:#ffd2d7}
+.status{padding:7px 9px;border-radius:8px;background:var(--inp);border:1px solid var(--green);color:var(--green);font-size:11px;margin-top:6px}
+.status.warn{border-color:var(--orange);color:var(--orange)}
+.status.bad{border-color:var(--red);color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.m{background:var(--inp);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.m small{display:block;color:var(--muted);font-size:9.8px}
+.m strong{font-size:14.2px;color:var(--txt);font-variant-numeric:tabular-nums}
+.m span{font-size:9.5px;color:var(--muted)}
+canvas{width:100%;display:block;border-radius:8px;background:var(--canvas);border:1px solid var(--line)}
+#sld{height:215px} #phasor,#pdelta{height:220px} #scope{height:165px}
+#genAnatomy{height:360px} #genCurve{height:230px}
+#anatomy{height:380px} #charCurve{height:220px}
+#connCanvas{height:270px} #probCurve{height:270px}
+#lineProfile{height:220px} #lineWave{height:220px}
+.steps{display:grid;gap:8px;margin-top:6px}
+.step{background:var(--inp);border:1px solid var(--line);border-right:4px solid var(--cyan);border-radius:8px;padding:9px 11px;font-size:12.2px;line-height:1.7}
+html[dir="ltr"] .step{border-right:1px solid var(--line);border-left:4px solid var(--cyan)}
+.step b{display:block;color:var(--cyan);font-size:11.5px;margin-bottom:2px}
+.step.orange{border-right-color:var(--orange)} .step.orange b{color:var(--orange)}
+html[dir="ltr"] .step.orange{border-left-color:var(--orange)}
+.step.green{border-right-color:var(--green)} .step.green b{color:var(--green)}
+html[dir="ltr"] .step.green{border-left-color:var(--green)}
+.math{font-family:Cambria,Georgia,serif;font-size:14px;color:var(--txt);background:var(--panel);padding:4px 8px;border-radius:6px;border:1px dashed var(--line);margin-top:4px;display:inline-block;direction:ltr}
+.problem-box{background:rgba(255,179,84,.08);border:1px solid var(--orange);border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.85;margin-bottom:10px}
+.problem-box b{color:var(--orange)}
+.prot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.prot-card{background:var(--inp);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:11.5px}
+.prot-card.ok{border-right:4px solid var(--green)}
+.prot-card.warn{border-right:4px solid var(--orange)}
+.prot-card.trip{border-right:4px solid var(--red);background:rgba(255,102,117,.08)}
+.m-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.m-tabs button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:11.5px;font-weight:600}
+.m-tabs button.active{background:rgba(76,216,255,.15);border-color:var(--cyan);color:var(--txt)}
+.eq-box{display:grid;gap:6px;margin-top:6px}
+.eq{background:var(--inp);border:1px solid var(--line);border-right:4px solid var(--cyan);border-radius:8px;padding:7px 10px;font-family:Cambria,serif;font-size:13.8px;color:var(--txt)}
+html[dir="ltr"] .eq{border-right:1px solid var(--line);border-left:4px solid var(--cyan)}
+.eq b{display:block;font-family:system-ui;font-size:10px;color:var(--cyan)}
+.info-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.info-tabs button{background:var(--inp);color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:5px 11px;cursor:pointer;font-size:11.5px;font-weight:600}
+.info-tabs button.active{background:rgba(76,216,255,.15);border-color:var(--cyan);color:var(--txt)}
+.info-body{background:var(--inp);border:1px solid var(--line);border-radius:9px;padding:12px;font-size:12.4px;line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid var(--line);padding:9px;text-align:right}
+html[dir="ltr"] th,html[dir="ltr"] td{text-align:left}
+th{background:var(--panel2);color:var(--cyan)}
+tr:nth-child(even) td{background:var(--inp)}
+@media(max-width:1150px){.app{grid-template-columns:1fr}.sidebar{height:auto;position:static;border-left:none;border-right:none;border-bottom:1px solid var(--line)}.grid-2,.main-2{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>POWER SUITE v10.0</h1>
+      <span id="txt_subbrand">BILINGUAL ENGINEERING LAB</span>
+    </div>
+    <nav class="nav">
+      <button class="active" data-view="network" id="nav_network">⚡ خطوط النقل والمحطات + الحماية</button>
+      <button data-view="generators" id="nav_generators">🔋 مختبر المولدات التفاعلي (5)</button>
+      <button data-view="problems" id="nav_problems">🧮 المسائل المكتوبة والحل (Δ/Y)</button>
+      <button data-view="anatomy" id="nav_anatomy">🔬 تشريح المحركات (6)</button>
+      <button data-view="compare" id="nav_compare">📊 المقارنة الهندسية</button>
+    </nav>
+    <div class="side-foot" id="txt_foot">
+      إصدار <b>v10.0</b> الكامل ثنائي اللغة (عربي / English) مع تشريح دقيق للثابت (Stator) والدوار (Rotor) لجميع المحركات والمسائل المكتوبة الكاملة.
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div>
+        <div class="title" id="topTitle">محاكي خطوط النقل والمحطات وبنك المكثفات ونظام الحماية</div>
+        <div class="desc" id="topDesc">محاكاة فورية لتدفق القدرة، هبوط الجهد على طول الخط، موجات الجهد والتيار، ومرحلات الحماية</div>
+      </div>
+      <div class="badges">
+        <span class="pill live">● v10.0 BILINGUAL</span>
+        <button class="top-btn" id="btnLang">🌐 English</button>
+        <button class="top-btn" id="btnTheme">☀️ مظهر نهاري</button>
+      </div>
+    </header>
+
+    <!-- 1) خطوط النقل والمحطات والحماية -->
+    <section class="view active" id="view-network">
+      <div class="grid-2">
+        <aside class="panel">
+          <h2 id="h_net_ctrl">مركز التحكم في الخط والمحطة</h2>
+          <div class="group">
+            <h3 id="h_net_g1">1. نموذج الخط والمولد</h3>
+            <div class="ctrl"><label><span id="l_v1">جهد الخط الاسمي V_base</span><output id="o_v1">132 kV</output></label><input id="v1" type="range" min="11" max="400" step="1" value="132"></div>
+            <div class="ctrl"><label><span id="l_pl">القدرة الفعالة للحمل P_load</span><output id="o_pl">45 MW</output></label><input id="pl" type="range" min="5" max="200" step="1" value="45"></div>
+            <div class="ctrl"><label><span id="l_pfl">معامل القدرة PF_load</span><output id="o_pfl">0.78</output></label><input id="pfl" type="range" min="0.45" max="0.99" step="0.01" value="0.78"></div>
+          </div>
+          <div class="group">
+            <h3 id="h_net_g2">2. خصائص خط النقل (π-Model)</h3>
+            <div class="ctrl"><label><span id="l_len">طول الخط L (km)</span><output id="o_len">120 km</output></label><input id="len" type="range" min="10" max="350" step="5" value="120"></div>
+            <div class="ctrl"><label><span id="l_rkm">المقاومة r (Ω/km)</span><output id="o_rkm">0.12 Ω</output></label><input id="rkm" type="range" min="0.03" max="0.35" step="0.01" value="0.12"></div>
+            <div class="ctrl"><label><span id="l_xkm">المفاعلة الحثية x (Ω/km)</span><output id="o_xkm">0.38 Ω</output></label><input id="xkm" type="range" min="0.15" max="0.6" step="0.01" value="0.38"></div>
+            <div class="ctrl"><label><span id="l_ckm">المطاوعة السعوية c (nF/km)</span><output id="o_ckm">9.5 nF</output></label><input id="ckm" type="range" min="0" max="25" step="0.5" value="9.5"></div>
+          </div>
+          <div class="group">
+            <h3 id="h_net_g3">3. بنك مكثفات التوازي (Shunt Cap Bank)</h3>
+            <div class="ctrl"><label><span id="l_qc">القدرة التعويضية Q_cap</span><output id="o_qc">18 MVAR</output></label><input id="qc" type="range" min="0" max="100" step="1" value="18"></div>
+            <div class="ctrl"><label><span id="l_csteps">عدد المراحل (Steps)</span><output id="o_csteps">3</output></label><input id="csteps" type="range" min="1" max="6" step="1" value="3"></div>
+            <div class="tog"><label><input type="checkbox" id="chkCapOn" checked> <span id="l_capon">تفعيل بنك المكثفات</span></label></div>
+          </div>
+          <div class="group">
+            <h3 id="h_net_g4">4. الحماية والأعطال</h3>
+            <div class="ctrl"><label><span id="l_ipick">تيار الفصل OCR (I_pickup)</span><output id="o_ipick">380 A</output></label><input id="ipick" type="range" min="100" max="1200" step="10" value="380"></div>
+            <div class="tog"><label><input type="checkbox" id="chkPSS" checked> <span id="l_pss">PSS (إخماد التأرجح)</span></label></div>
+            <div class="btn-row">
+              <button class="ui fault" id="btnFault">⚡ إحداث قصر ثلاثي</button>
+              <button class="ui" id="btnClearFault">فصل القصر</button>
+            </div>
+          </div>
+          <div class="status" id="netStatus"></div>
+        </aside>
+
+        <main class="main-2">
+          <section class="panel wide">
+            <h2><span id="h_line_met">مؤشرات خط النقل الحية</span> (<span id="lineTypeLbl">Medium Line</span>)</h2>
+            <div class="metrics" id="lineMetrics"></div>
+          </section>
+          <section class="panel wide">
+            <h2 id="h_sld">مخطط المحطة وخط النقل وتدفق القدرة الحي (SLD)</h2>
+            <canvas id="sld" width="1100" height="215"></canvas>
+          </section>
+          <section class="panel">
+            <h2 id="h_prof">توزيع الجهد على طول الخط V(x)</h2>
+            <canvas id="lineProfile" width="540" height="220"></canvas>
+          </section>
+          <section class="panel">
+            <h2 id="h_wave">موجات الجهد والتيار اللحظية (Vs, Vr, I)</h2>
+            <canvas id="lineWave" width="540" height="220"></canvas>
+          </section>
+          <section class="panel wide">
+            <h2 id="h_prot">لوحة الحماية التفاعلية (Protection Relays &amp; Breaker 52)</h2>
+            <div class="prot-grid" id="protGrid"></div>
+          </section>
+          <section class="panel"><h2 id="h_phasor">مخطط الفيزورات (Vs vs Vr)</h2><canvas id="phasor" width="520" height="220"></canvas></section>
+          <section class="panel"><h2 id="h_pdelta">منحنى P–δ (الاستقرار الزاوي)</h2><canvas id="pdelta" width="520" height="220"></canvas></section>
+          <section class="panel wide"><h2 id="h_scope">راسم الاهتزاز الزمني العابر δ(t)</h2><canvas id="scope" width="1100" height="165"></canvas></section>
+        </main>
+      </div>
+    </section>
+
+    <!-- 2) مختبر المولدات الكهربائية -->
+    <section class="view" id="view-generators">
+      <div class="m-tabs" id="gTabs"></div>
+      <div class="grid-2">
+        <aside class="panel">
+          <h2 id="h_gen_ctrl">مدخلات المولد والتشغيل</h2>
+          <div id="gControls"></div>
+          <div class="metrics" id="gMetrics" style="grid-template-columns:repeat(2,1fr);margin-top:8px"></div>
+          <div class="status" id="gStatus" style="margin-top:8px"></div>
+        </aside>
+        <main class="main-2">
+          <section class="panel">
+            <h2><span id="h_gen_anat">المقطع العرضي الحي للمولد</span> (<span id="gNameLbl"></span>)</h2>
+            <canvas id="genAnatomy" width="580" height="360"></canvas>
+          </section>
+          <section class="panel">
+            <h2 id="h_gen_curve">المنحنى المميز للمولد</h2>
+            <canvas id="genCurve" width="520" height="230"></canvas>
+            <div class="eq-box" id="gEquations"></div>
+          </section>
+          <section class="panel wide">
+            <h2 id="h_gen_info">مبدأ العمل والخصائص الهندسية</h2>
+            <div class="info-body" id="gInfo"></div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- 3) المسائل المكتوبة الكاملة -->
+    <section class="view" id="view-problems">
+      <div class="grid-2">
+        <aside class="panel">
+          <h2 id="h_p_ctrl">إعداد المسألة والمتغيرات</h2>
+          <div class="group">
+            <h3 id="h_p_type">1. اختر نوع المسألة / الآلة</h3>
+            <select id="p_motor">
+              <option value="ind">محرك حثي ثلاثي الطور (Induction Motor)</option>
+              <option value="sync">محرك تزامني ثلاثي الطور (Synchronous Motor)</option>
+              <option value="dc">محرك تيار مستمر (DC Motor)</option>
+              <option value="capbank">بنك مكثفات التوازي (Shunt Capacitor Bank)</option>
+            </select>
+            <div id="connWrap">
+              <label style="font-size:11px;color:var(--muted)" id="l_conn">توصيلة الملفات / الشبكة:</label>
+              <div class="btn-row">
+                <button class="ui active" id="btnStar" style="flex:1">ستار (Y / Star)</button>
+                <button class="ui" id="btnDelta" style="flex:1">دلتا (Δ / Delta)</button>
+              </div>
+            </div>
+          </div>
+          <div class="group" id="p_controls"></div>
+          <div class="status" id="p_status"></div>
+        </aside>
+        <main class="main-2">
+          <section class="panel wide">
+            <h2 id="h_p_text">نص المسألة الهندسية المكتوبة (يتغير تلقائياً مع القيم)</h2>
+            <div class="problem-box" id="p_text"></div>
+            <div class="metrics" id="p_metrics"></div>
+          </section>
+          <section class="panel"><h2><span id="h_p_conn">مخطط التوصيل الكهربائي الحي</span> (<span id="connTitle">Y</span>)</h2><canvas id="connCanvas" width="560" height="270"></canvas></section>
+          <section class="panel"><h2 id="h_p_curve">المنحنى المميز المقارن</h2><canvas id="probCurve" width="560" height="270"></canvas></section>
+          <section class="panel wide"><h2 id="h_p_steps">الحل الهندسي المفصل خطوة بخطوة</h2><div class="steps" id="p_steps"></div></section>
+        </main>
+      </div>
+    </section>
+
+    <!-- 4) تشريح المحركات التفصيلي (Stator & Rotor) -->
+    <section class="view" id="view-anatomy">
+      <div class="m-tabs" id="mTabs"></div>
+      <div class="grid-2">
+        <aside class="panel">
+          <h2 id="h_m_ctrl">مدخلات التشغيل التشريحية</h2>
+          <div class="tog">
+            <label><input type="checkbox" id="showFlux" checked> <span id="l_flux">خطوط الفيض</span></label>
+            <label><input type="checkbox" id="showLabels" checked> <span id="l_lbls">تسميات الأجزاء</span></label>
+            <label><input type="checkbox" id="pauseSim"> <span id="l_pause">إيقاف</span></label>
+          </div>
+          <div id="mControls"></div>
+          <div class="metrics" id="mMetrics" style="grid-template-columns:repeat(3,1fr);margin-top:8px"></div>
+          <div class="status" id="mBehavior" style="margin-top:8px"></div>
+        </aside>
+        <main class="main-2">
+          <section class="panel">
+            <h2 id="h_m_anat">المقطع الداخلي التشريحي المفصل (Stator &amp; Rotor)</h2>
+            <canvas id="anatomy" width="640" height="380"></canvas>
+          </section>
+          <section class="panel">
+            <h2 id="h_m_curve">منحنى الأداء والمعادلات المحاكية</h2>
+            <canvas id="charCurve" width="500" height="220"></canvas>
+            <div class="eq-box" id="mEquations"></div>
+          </section>
+          <section class="panel wide">
+            <div class="info-tabs" id="infoTabs">
+              <button data-t="physics" class="active" id="t_phys">1. مبدأ العمل</button>
+              <button data-t="parts" id="t_parts">2. تشريح الثابت والدوار</button>
+              <button data-t="proscons" id="t_pc">3. المميزات والعيوب والتطبيقات</button>
+            </div>
+            <div class="info-body" id="infoBody"></div>
+          </section>
+        </main>
+      </div>
+    </section>
+
+    <!-- 5) المقارنة -->
+    <section class="view" id="view-compare">
+      <div class="panel">
+        <h2 id="h_cmp">المقارنة الهندسية الشاملة</h2>
+        <table id="cmpTable"></table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>Number.isFinite(x)?x.toFixed(n):'—';
+window.addEventListener('error',e=>{console.warn('Safe:',e.message);});
+
+let LANG='ar'; // 'ar' | 'en'
+const T = {
+  ar:{
+    subbrand:'المختبر الهندسي ثنائي اللغة',
+    nav:['⚡ خطوط النقل والمحطات + الحماية','🔋 مختبر المولدات التفاعلي (5)','🧮 المسائل المكتوبة والحل (Δ/Y)','🔬 تشريح المحركات (6)','📊 المقارنة الهندسية'],
+    foot:'إصدار <b>v10.0</b> الكامل ثنائي اللغة (عربي / English) مع تشريح دقيق للثابت (Stator) والدوار (Rotor) والمسائل المكتوبة الكاملة.',
+    langBtn:'🌐 English',
+    themeDark:'☀️ مظهر نهاري', themeLight:'🌙 مظهر ليلي',
+    titles:{
+      network:['محاكي خطوط النقل والمحطات وبنك المكثفات ونظام الحماية','محاكاة فورية لتدفق القدرة، هبوط الجهد على طول الخط، موجات الجهد والتيار، ومرحلات الحماية'],
+      generators:['مختبر المولدات الكهربائية التفاعلي (5 أنواع)','محاكاة حية للمولد التزامني (بارز/أسطواني)، الحثي، DC، وPMSG مع منحنيات الأداء'],
+      problems:['محرك المسائل الهندسية المكتوبة والحل التفاعلي (Δ / Y)','نص مسألة تعليمي كامل يتغير لحظياً مع كل متغير ومع توصيلة ستار أو دلتا'],
+      anatomy:['مختبر تشريح المحركات التفاعلي (6 أنواع — Stator & Rotor)','رسم تشريحي مفصل للمجاري والملفات والأقطاب والقفص السنجابي وخطوط الفيض'],
+      compare:['المقارنة الهندسية الشاملة','جدول مقارن للمولدات والمحركات']
+    },
+    h_net_ctrl:'مركز التحكم في الخط والمحطة', h_net_g1:'1. نموذج الخط والمولد', h_net_g2:'2. خصائص خط النقل (π-Model)',
+    h_net_g3:'3. بنك مكثفات التوازي (Shunt Cap Bank)', h_net_g4:'4. الحماية والأعطال',
+    l_v1:'جهد الخط الاسمي V_base', l_pl:'القدرة الفعالة للحمل P_load', l_pfl:'معامل القدرة PF_load',
+    l_len:'طول الخط L (km)', l_rkm:'المقاومة r (Ω/km)', l_xkm:'المفاعلة الحثية x (Ω/km)', l_ckm:'المطاوعة السعوية c (nF/km)',
+    l_qc:'القدرة التعويضية Q_cap', l_csteps:'عدد المراحل (Steps)', l_capon:'تفعيل بنك المكثفات',
+    l_ipick:'تيار الفصل OCR (I_pickup)', l_pss:'PSS (إخماد التأرجح)',
+    btnFault:'⚡ إحداث قصر ثلاثي', btnClearFault:'فصل القصر',
+    h_line_met:'مؤشرات خط النقل الحية', h_sld:'مخطط المحطة وخط النقل وتدفق القدرة الحي (SLD)',
+    h_prof:'توزيع الجهد على طول الخط V(x)', h_wave:'موجات الجهد والتيار اللحظية (Vs, Vr, I)',
+    h_prot:'لوحة الحماية التفاعلية (Protection Relays & Breaker 52)', h_phasor:'مخطط الفيزورات (Vs vs Vr)',
+    h_pdelta:'منحنى P–δ (الاستقرار الزاوي)', h_scope:'راسم الاهتزاز الزمني العابر δ(t)',
+    h_gen_ctrl:'مدخلات المولد والتشغيل', h_gen_anat:'المقطع العرضي الحي للمولد', h_gen_curve:'المنحنى المميز للمولد', h_gen_info:'مبدأ العمل والخصائص الهندسية',
+    h_p_ctrl:'إعداد المسألة والمتغيرات', h_p_type:'1. اختر نوع المسألة / الآلة', l_conn:'توصيلة الملفات / الشبكة:',
+    h_p_text:'نص المسألة الهندسية المكتوبة (يتغير تلقائياً مع القيم)', h_p_conn:'مخطط التوصيل الكهربائي الحي',
+    h_p_curve:'المنحنى المميز المقارن', h_p_steps:'الحل الهندسي المفصل خطوة بخطوة',
+    h_m_ctrl:'مدخلات التشغيل التشريحية', l_flux:'خطوط الفيض', l_lbls:'تسميات الأجزاء', l_pause:'إيقاف',
+    h_m_anat:'المقطع الداخلي التشريحي المفصل (Stator & Rotor)', h_m_curve:'منحنى الأداء والمعادلات المحاكية',
+    t_phys:'1. مبدأ العمل', t_parts:'2. تشريح الثابت والدوار', t_pc:'3. المميزات والعيوب والتطبيقات',
+    h_cmp:'المقارنة الهندسية الشاملة'
+  },
+  en:{
+    subbrand:'BILINGUAL ENGINEERING LAB',
+    nav:['⚡ Lines, Substations & Protection','🔋 Interactive Generators Lab (5)','🧮 Written Word Problems (Δ/Y)','🔬 Motor Anatomy Lab (6)','📊 Engineering Comparison'],
+    foot:'<b>v10.0</b> Full Bilingual Edition (Arabic / English) with detailed Stator &amp; Rotor anatomy and complete dynamic word problems.',
+    langBtn:'🌐 عربي',
+    themeDark:'☀️ Light Mode', themeLight:'🌙 Dark Mode',
+    titles:{
+      network:['Transmission Lines, Substations, Shunt Cap Bank & Protection','Real-time power flow, voltage profile along line, waveforms, and protective relays'],
+      generators:['Interactive Electrical Generators Lab (5 Types)','Live simulation of Cylindrical, Salient-Pole, Induction, DC & PMSG generators'],
+      problems:['Dynamic Engineering Word Problems Solver (Δ / Y)','Full written problem statement updated live with every parameter and Star/Delta connection'],
+      anatomy:['Detailed Motor Anatomy Lab (6 Types — Stator & Rotor)','Cross-section showing stator slots, windings, rotor poles/cage, air gap and flux'],
+      compare:['Comprehensive Engineering Comparison','Comparison table of generators and motors']
+    },
+    h_net_ctrl:'Line & Substation Control', h_net_g1:'1. Line & Generator Model', h_net_g2:'2. Transmission Line (π-Model)',
+    h_net_g3:'3. Shunt Capacitor Bank', h_net_g4:'4. Protection & Faults',
+    l_v1:'Nominal Line Voltage V_base', l_pl:'Load Active Power P_load', l_pfl:'Load Power Factor PF_load',
+    l_len:'Line Length L (km)', l_rkm:'Resistance r (Ω/km)', l_xkm:'Reactance x (Ω/km)', l_ckm:'Capacitance c (nF/km)',
+    l_qc:'Compensation Q_cap', l_csteps:'Bank Steps', l_capon:'Enable Shunt Capacitor Bank',
+    l_ipick:'OCR Pickup Current (I_pickup)', l_pss:'PSS (Power System Stabilizer)',
+    btnFault:'⚡ Trigger 3-Phase Fault', btnClearFault:'Clear Fault',
+    h_line_met:'Live Transmission Line KPIs', h_sld:'Substation & Line SLD (Live Power Flow)',
+    h_prof:'Voltage Profile Along Line V(x)', h_wave:'Instantaneous Waveforms (Vs, Vr, I)',
+    h_prot:'Interactive Protection Relays & Breaker 52', h_phasor:'Phasor Diagram (Vs vs Vr)',
+    h_pdelta:'P–δ Curve (Angle Stability)', h_scope:'Transient Swing Oscilloscope δ(t)',
+    h_gen_ctrl:'Generator Inputs & Operation', h_gen_anat:'Live Generator Cross-Section', h_gen_curve:'Generator Characteristic Curve', h_gen_info:'Operating Principle & Notes',
+    h_p_ctrl:'Problem Setup & Parameters', h_p_type:'1. Select Problem / Machine Type', l_conn:'Winding / Network Connection:',
+    h_p_text:'Written Engineering Problem (Live Dynamic Text)', h_p_conn:'Live Connection Diagram',
+    h_p_curve:'Comparative Characteristic Curve', h_p_steps:'Step-by-Step Derivation & Solution',
+    h_m_ctrl:'Anatomy Operating Inputs', l_flux:'Flux Lines', l_lbls:'Part Labels', l_pause:'Pause',
+    h_m_anat:'Detailed Cross-Section (Stator & Rotor)', h_m_curve:'Performance Curve & Equations',
+    t_phys:'1. Working Principle', t_parts:'2. Stator & Rotor Anatomy', t_pc:'3. Pros, Cons & Applications',
+    h_cmp:'Comprehensive Engineering Comparison'
+  }
+};
+
+function applyLang(){
+  const t=T[LANG];
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=(LANG==='ar')?'rtl':'ltr';
+  $('txt_subbrand').textContent=t.subbrand;
+  ['nav_network','nav_generators','nav_problems','nav_anatomy','nav_compare'].forEach((id,i)=>$(id).textContent=t.nav[i]);
+  $('txt_foot').innerHTML=t.foot;
+  $('btnLang').textContent=t.langBtn;
+  $('btnTheme').textContent=document.body.classList.contains('light')?t.themeLight:t.themeDark;
+  const activeV=document.querySelector('.nav button.active').dataset.view;
+  $('topTitle').textContent=t.titles[activeV][0]; $('topDesc').textContent=t.titles[activeV][1];
+  ['h_net_ctrl','h_net_g1','h_net_g2','h_net_g3','h_net_g4','l_v1','l_pl','l_pfl','l_len','l_rkm','l_xkm','l_ckm','l_qc','l_csteps','l_capon','l_ipick','l_pss','btnFault','btnClearFault','h_line_met','h_sld','h_prof','h_wave','h_prot','h_phasor','h_pdelta','h_scope','h_gen_ctrl','h_gen_anat','h_gen_curve','h_gen_info','h_p_ctrl','h_p_type','l_conn','h_p_text','h_p_conn','h_p_curve','h_p_steps','h_m_ctrl','l_flux','l_lbls','l_pause','h_m_anat','h_m_curve','t_phys','t_parts','t_pc','h_cmp'].forEach(k=>{if($(k)) $(k).textContent=t[k];});
+  // update select options
+  const sel=$('p_motor');
+  if(LANG==='ar'){
+    sel.options[0].text='محرك حثي ثلاثي الطور (Induction Motor)';
+    sel.options[1].text='محرك تزامني ثلاثي الطور (Synchronous Motor)';
+    sel.options[2].text='محرك تيار مستمر (DC Motor)';
+    sel.options[3].text='بنك مكثفات التوازي (Shunt Capacitor Bank)';
+    $('btnStar').textContent='ستار (Y / Star)'; $('btnDelta').textContent='دلتا (Δ / Delta)';
+  } else {
+    sel.options[0].text='3-Phase Induction Motor';
+    sel.options[1].text='3-Phase Synchronous Motor';
+    sel.options[2].text='DC Motor';
+    sel.options[3].text='Shunt Capacitor Bank & PF Correction';
+    $('btnStar').textContent='Star (Y)'; $('btnDelta').textContent='Delta (Δ)';
+  }
+  renderCompare(); initGens(); buildProblemControls(); initLab();
+}
+$('btnLang').onclick=()=>{LANG=(LANG==='ar')?'en':'ar';applyLang();};
+$('btnTheme').onclick=()=>{
+  document.body.classList.toggle('light');
+  $('btnTheme').textContent=document.body.classList.contains('light')?T[LANG].themeLight:T[LANG].themeDark;
+  solveProblem(); drawConn();
+};
+
+document.querySelectorAll('.nav button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    b.classList.add('active');
+    const v=b.dataset.view;
+    $('view-'+v).classList.add('active');
+    $('topTitle').textContent=T[LANG].titles[v][0]; $('topDesc').textContent=T[LANG].titles[v][1];
+  };
+});
+
+function renderCompare(){
+  if(LANG==='ar'){
+    $('cmpTable').innerHTML=`<thead><tr><th>الآلة</th><th>النوع</th><th>الاستخدام الرئيسي</th><th>التحكم بالجهد/السرعة</th><th>أبرز ميزة</th></tr></thead>
+    <tbody><tr><td><b>المولد التزامني</b></td><td>AC ثلاثي الطور</td><td>محطات التوليد الكبرى</td><td>تيار الإثارة If و AVR</td><td>توليد ضخم وتحكم بـ Q</td></tr>
+    <tr><td><b>المولد الحثي (IG)</b></td><td>AC غير متزامن</td><td>توربينات الرياح الصغيرة</td><td>مكثفات/إنفرتر</td><td>متين ورخيص بدون إثارة DC</td></tr>
+    <tr><td><b>مولد DC</b></td><td>تيار مستمر DC</td><td>التغذية المساعدة والمختبرات</td><td>تيار الإثارة والسرعة</td><td>جهد خرج نقي ومستقر</td></tr>
+    <tr><td><b>PMSG</b></td><td>AC متزامن دائم</td><td>الرياح الحديثة والسيارات</td><td>إنفرتر إلكتروني</td><td>أعلى كفاءة بدون حلقات انزلاق</td></tr>
+    <tr><td><b>المحرك الحثي</b></td><td>AC</td><td>الصناعة والمضخات</td><td>VFD</td><td>متين وقليل الصيانة</td></tr></tbody>`;
+  } else {
+    $('cmpTable').innerHTML=`<thead><tr><th>Machine</th><th>Type</th><th>Primary Use</th><th>Control Method</th><th>Key Advantage</th></tr></thead>
+    <tbody><tr><td><b>Synchronous Generator</b></td><td>3-Phase AC</td><td>Major Power Plants</td><td>Excitation If &amp; AVR</td><td>High power &amp; Q control</td></tr>
+    <tr><td><b>Induction Generator</b></td><td>Async AC</td><td>Small Wind Turbines</td><td>Capacitors / Inverter</td><td>Rugged, no DC exciter</td></tr>
+    <tr><td><b>DC Generator</b></td><td>DC</td><td>Auxiliary &amp; Labs</td><td>Field current &amp; speed</td><td>Clean steady DC output</td></tr>
+    <tr><td><b>PMSG</b></td><td>Permanent Magnet AC</td><td>Modern Wind &amp; EVs</td><td>Power Inverter</td><td>Top efficiency, brushless</td></tr>
+    <tr><td><b>Induction Motor</b></td><td>AC</td><td>Industry &amp; Pumps</td><td>VFD</td><td>Durable &amp; low maintenance</td></tr></tbody>`;
+  }
+}
+
+// ================= 1) محاكي خطوط النقل والمحطات والحماية =================
+let netFault=false, netDelta=0.35, netOmega=0, netHist=[], phaseT=0;
+$('btnFault').onclick=()=>{netFault=true;};
+$('btnClearFault').onclick=()=>{netFault=false;};
+['v1','pl','pfl','len','rkm','xkm','ckm','qc','csteps','ipick'].forEach(id=>$(id).oninput=()=>{$('o_'+id).textContent=$(id).value;});
+
+function drawNet(dt){
+  phaseT+=dt*3.2;
+  const Vbase=+$('v1').value, P_MW=+$('pl').value, pf=+$('pfl').value;
+  const L=+$('len').value, rkm=+$('rkm').value, xkm=+$('xkm').value, ckm=+$('ckm').value;
+  const Qc=$('chkCapOn').checked ? +$('qc').value : 0;
+  const Ipick=+$('ipick').value, w=2*Math.PI*50;
+  const R_tot=L*rkm, X_tot=L*xkm, C_tot_uF=L*ckm/1000;
+  const Q_line_cap=(Vbase*Vbase*w*C_tot_uF*1e-6);
+  const Q_load=P_MW*Math.tan(Math.acos(pf));
+  const Q_net=Q_load - Qc - Q_line_cap;
+  const S_MVA=Math.hypot(P_MW, Q_net);
+  const I_line=(S_MVA*1000)/(Math.sqrt(3)*Vbase);
+  const dV_pct=((P_MW*R_tot + Q_net*X_tot)/(Vbase*Vbase))*100;
+  const V_recv=Math.max(0, Vbase*(1 - dV_pct/100));
+  const Ploss_MW=(3*I_line*I_line*R_tot)/1e6;
+  const eff=P_MW>0?(P_MW/(P_MW+Ploss_MW))*100:100;
+  const I_eff=netFault ? I_line*4.8 : I_line;
+  const ocrTrip = I_eff > Ipick, uvAlarm = V_recv < Vbase*0.93, ovAlarm = V_recv > Vbase*1.06;
+  const ar=LANG==='ar';
+
+  $('lineTypeLbl').textContent = L<80?(ar?'خط قصير (<80km)':'Short Line (<80km)'):(L<=240?(ar?'خط متوسط (π-Model)':'Medium Line (π-Model)'):(ar?'خط طويل (>240km)':'Long Line (>240km)'));
+  $('lineMetrics').innerHTML=[
+    [ar?'جهد الاستقبال Vr':'Receiving Vr',fmt(V_recv,1),'kV'],
+    [ar?'تنظيم الجهد %VR':'Regulation %VR',fmt(dV_pct,2),'%'],
+    [ar?'تيار الخط I':'Line Current I',fmt(I_eff,1),'A'],
+    [ar?'الفواقد Ploss':'Line Losses',fmt(Ploss_MW,2),'MW'],
+    [ar?'الكفاءة η':'Efficiency η',fmt(eff,1),'%'],
+    [ar?'شحن الخط Qc':'Line Charging',fmt(Q_line_cap,1),'MVAR']
+  ].map(x=>`<div class="m"><small>${x[0]}</small><strong>${x[1]}</strong> <span>${x[2]}</span></div>`).join('');
+
+  $('protGrid').innerHTML=`
+    <div class="prot-card ${ocrTrip?'trip':'ok'}"><b>50/51 Overcurrent Relay</b>${ar?'التيار':'Current'}: <b>${fmt(I_eff,1)} A</b> / ${Ipick} A<br><b>${ocrTrip?(ar?'TRIP — فصل القاطع!':'TRIP — Breaker Opened!'):(ar?'طبيعي':'Normal')}</b></div>
+    <div class="prot-card ${uvAlarm||ovAlarm?'warn':'ok'}"><b>27/59 Voltage Relay</b>${ar?'الجهد':'Voltage'}: <b>${fmt(V_recv,1)} kV</b> (${fmt(100-dV_pct,1)}%)<br><b>${uvAlarm?(ar?'انخفاض جهد (UV)':'Undervoltage (UV)'):(ovAlarm?(ar?'ارتفاع جهد (Ferranti)':'Overvoltage (Ferranti)'):(ar?'طبيعي':'Normal'))}</b></div>
+    <div class="prot-card ${$('chkCapOn').checked?'ok':'warn'}"><b>Shunt Capacitor Bank</b>${ar?'المفعل':'Active'}: <b>${Qc} MVAR</b> (${$('csteps').value} ${ar?'مراحل':'steps'})<br>${ar?'صافي Q':'Net Q'}: <b>${fmt(Q_net,1)} MVAR</b></div>
+    <div class="prot-card ${netFault?'trip':'ok'}"><b>Breaker 52</b><b>${netFault?(ar?'قصر ثلاثي (FAULT)':'3-Phase FAULT'):(ocrTrip?(ar?'مفتوح حمايةً':'Open (Tripped)'):(ar?'مغلق — تغذية مستمرة':'Closed — Energized'))}</b></div>
+  `;
+  $('netStatus').className=netFault||ocrTrip?'status bad':(uvAlarm||ovAlarm?'status warn':'status');
+  $('netStatus').textContent=netFault?(ar?'⚡ قصر ثلاثي نشط — تيار العطل مرتفع جداً!':'⚡ 3-Phase Fault Active — High Fault Current!'):(ovAlarm?(ar?'⚠️ تأثير فيرانتي: جهد الاستقبال أعلى من الإرسال!':'⚠️ Ferranti Effect: Vr exceeds Vs!'):(uvAlarm?(ar?'⚠️ هبوط جهد مرتفع — ارفع قدرة Shunt Cap Bank!':'⚠️ High Voltage Drop — Increase Shunt Cap Bank!'):(ar?'✅ خط النقل يعمل بكفاءة واستقرار.':'✅ Line operating normally.')));
+
+  const cv=$('sld'),ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+  const y=105, txtCol=getComputedStyle(document.body).getPropertyValue('--txt');
+  ctx.strokeStyle=netFault||ocrTrip?'#ff6675':'#4cd8ff'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(110,y); ctx.lineTo(980,y); ctx.stroke();
+  if(!ocrTrip){const speed=(P_MW/60)*220;ctx.fillStyle='#ffe066';for(let k=0;k<8;k++){const px=150+((phaseT*speed+k*100)%790);ctx.beginPath();ctx.arc(px,y,4,0,Math.PI*2);ctx.fill();}}
+  const node=(x,lbl,sub,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,26,0,Math.PI*2);ctx.fill();ctx.fillStyle='#050e1a';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(lbl,x,y+4);ctx.fillStyle=txtCol;ctx.font='11px system-ui';ctx.fillText(sub,x,y+46);};
+  node(110,'G',`Vs=${Vbase}kV`,'#4cd8ff');
+  node(290,'T1',ar?'محول رفع':'Step-Up','#b691ff');
+  ctx.fillStyle=txtCol; ctx.font='11px system-ui'; ctx.textAlign='center';
+  ctx.fillText(`L=${L}km | R=${fmt(R_tot,1)}Ω, X=${fmt(X_tot,1)}Ω`,510,y-18);
+  ctx.fillText(`Ploss=${fmt(Ploss_MW,2)}MW | I=${fmt(I_eff,0)}A`,510,y+24);
+  ctx.strokeStyle=$('chkCapOn').checked?'#63e0a2':'#556677'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(730,y); ctx.lineTo(730,y+46); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(705,y+46); ctx.lineTo(755,y+46); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(705,y+56); ctx.lineTo(755,y+56); ctx.stroke();
+  ctx.fillStyle=txtCol; ctx.fillText(`Cap Bank ${Qc}MVAR`,730,y+76);
+  node(840,'T2',`Vr=${fmt(V_recv,1)}kV`,'#ffb354');
+  node(980,'Load',`${P_MW}MW`,'#63e0a2');
+
+  const lp=$('lineProfile'),lctx=lp.getContext('2d'),lw=lp.width,lh=lp.height; lctx.clearRect(0,0,lw,lh);
+  lctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line'); lctx.strokeRect(42,20,lw-62,lh-50);
+  const yNorm=lh-30-(100-70)*(lh-50)/50;
+  lctx.strokeStyle='#63e0a2'; lctx.setLineDash([4,4]); lctx.beginPath(); lctx.moveTo(42,yNorm); lctx.lineTo(lw-20,yNorm); lctx.stroke(); lctx.setLineDash([]);
+  lctx.strokeStyle=ovAlarm?'#ffe066':(uvAlarm?'#ff6675':'#4cd8ff'); lctx.lineWidth=3; lctx.beginPath();
+  for(let i=0;i<=40;i++){const f=i/40,vPct=100-dV_pct*f+(Q_line_cap/120)*Math.sin(f*Math.PI)*3;const x=42+f*(lw-62),y=lh-30-Math.max(70,Math.min(120,vPct)-70)*(lh-50)/50;if(i===0)lctx.moveTo(x,y);else lctx.lineTo(x,y);}
+  lctx.stroke();
+  lctx.fillStyle=txtCol; lctx.font='11px system-ui'; lctx.fillText(`100%`,20,yNorm+4); lctx.fillText(`0 km`,58,lh-10); lctx.fillText(`${L} km`,lw-45,lh-10);
+
+  const lwv=$('lineWave'),wctx=lwv.getContext('2d'),ww=lwv.width,wh=lwv.height; wctx.clearRect(0,0,ww,wh);
+  const drawW=(amp,phi,col)=>{wctx.strokeStyle=col;wctx.lineWidth=2.2;wctx.beginPath();for(let i=0;i<=100;i++){const x=15+(i/100)*(ww-30),y=wh/2-Math.sin(i/100*Math.PI*4-phaseT+phi)*amp;if(i===0)wctx.moveTo(x,y);else wctx.lineTo(x,y);}wctx.stroke();};
+  drawW(72,0,'#4cd8ff'); drawW(72*(V_recv/Vbase),-dV_pct*0.03,'#ffb354'); drawW(Math.min(68,I_eff/12),-Math.acos(pf),'#63e0a2');
+  wctx.fillStyle=txtCol; wctx.font='11px system-ui'; wctx.fillText(ar?'أزرق: Vs | برتقالي: Vr | أخضر: I':'Blue: Vs | Orange: Vr | Green: I',130,18);
+
+  const D=$('chkPSS').checked?2.5:0.3, Pe=netFault?0.05:Math.sin(netDelta);
+  netOmega+=(0.45-Pe-D*netOmega)*dt*2.2; netDelta+=netOmega*dt*2.2;
+  netHist.push(netDelta*57.3); if(netHist.length>180) netHist.shift();
+  const sc=$('scope'),sctx=sc.getContext('2d'); sctx.clearRect(0,0,sc.width,sc.height);
+  sctx.strokeStyle='#ffe066'; sctx.lineWidth=2.4; sctx.beginPath();
+  netHist.forEach((d,i)=>{const x=20+(i/180)*(sc.width-40),y=sc.height/2-d*0.8;if(i===0)sctx.moveTo(x,y);else sctx.lineTo(x,y);}); sctx.stroke();
+  const ph=$('phasor'),pctx=ph.getContext('2d'); pctx.clearRect(0,0,ph.width,ph.height);
+  pctx.strokeStyle='#4cd8ff'; pctx.lineWidth=2.5; pctx.beginPath(); pctx.moveTo(120,115); pctx.lineTo(320,115); pctx.stroke();
+  pctx.strokeStyle='#63e0a2'; pctx.beginPath(); pctx.moveTo(120,115); pctx.lineTo(120+180*(V_recv/Vbase)*Math.cos(netDelta),115-180*(V_recv/Vbase)*Math.sin(netDelta)); pctx.stroke();
+  const pd=$('pdelta'),dctx=pd.getContext('2d'); dctx.clearRect(0,0,pd.width,pd.height);
+  dctx.strokeStyle='#4cd8ff'; dctx.lineWidth=2.5; dctx.beginPath();
+  for(let i=0;i<=90;i++){const x=30+(i/90)*(pd.width-60),y=pd.height-25-Math.sin(i/90*Math.PI)*(pd.height-50);if(i===0)dctx.moveTo(x,y);else dctx.lineTo(x,y);} dctx.stroke();
+}
+
+// ================= 2) مختبر المولدات =================
+const GENS=[
+  {id:'sync_cyl',ar:'1. تزامني أسطواني',en:'1. Cylindrical Sync',dAr:'يُستخدم في المحطات البخارية والغازية عالية السرعة (3000/3600 rpm).',dEn:'Used in high-speed steam/gas power plants (3000/3600 rpm).',controls:[{id:'rpm',ar:'السرعة (rpm)',en:'Speed (rpm)',min:1500,max:3600,step:50,val:3000},{id:'If',ar:'تيار الإثارة If (A)',en:'Field If (A)',min:1,max:12,step:0.2,val:6.5},{id:'load',ar:'الحمل %',en:'Load %',min:10,max:100,step:2,val:65}]},
+  {id:'sync_sal',ar:'2. أقطاب بارزة',en:'2. Salient-Pole Sync',dAr:'للمحطات الكهرومائية بطيئة السرعة بأقطاب كثيرة (8–60 قطب).',dEn:'For low-speed hydro plants with many salient poles (8–60 poles).',controls:[{id:'rpm',ar:'السرعة (rpm)',min:150,max:750,step:10,val:375},{id:'If',ar:'تيار الإثارة If (A)',min:2,max:14,step:0.2,val:7.5},{id:'load',ar:'الحمل %',min:10,max:100,step:2,val:60}]},
+  {id:'ind_gen',ar:'3. مولد حثي',en:'3. Induction Gen',dAr:'يعمل بانزلاق سالب (s < 0) في توربينات الرياح الصغيرة.',dEn:'Operates at negative slip (s < 0) in small wind turbines.',controls:[{id:'rpm',ar:'السرعة (rpm)',min:1510,max:1650,step:5,val:1560},{id:'cap',ar:'مكثفات الإثارة (kVAR)',min:5,max:60,step:1,val:25}]},
+  {id:'dc_gen',ar:'4. مولد DC',en:'4. DC Generator',dAr:'مبدل وفرش كربونية لتحويل المتناوب الداخلي إلى DC مستقر.',dEn:'Commutator & brushes rectify internal AC to steady DC output.',controls:[{id:'rpm',ar:'السرعة (rpm)',min:600,max:2400,step:50,val:1500},{id:'If',ar:'تيار المجال If (A)',min:0.5,max:5,step:0.1,val:2.5},{id:'Rload',ar:'مقاومة الحمل (Ω)',min:2,max:40,step:1,val:12}]},
+  {id:'pmsg',ar:'5. مغناطيس دائم',en:'5. PMSG',dAr:'مغناطيس NdFeB دائم بدون حلقات انزلاق أو فرش؛ كفاءة فائقة.',dEn:'Permanent magnet rotor with no slip rings; highest efficiency.',controls:[{id:'rpm',ar:'السرعة (rpm)',min:100,max:1800,step:20,val:900},{id:'load',ar:'الحمل %',min:10,max:100,step:2,val:70}]}
+];
+let gIdx=0, gVals={}, gAng=0;
+function initGens(){
+  const g=GENS[gIdx], ar=LANG==='ar';
+  $('gTabs').innerHTML=GENS.map((x,i)=>`<button class="${i===gIdx?'active':''}" onclick="window._sg(${i})">${ar?x.ar:x.en}</button>`).join('');
+  $('gNameLbl').textContent=ar?g.ar:g.en; $('gInfo').textContent=ar?g.dAr:g.dEn;
+  gVals={};
+  $('gControls').innerHTML=g.controls.map(c=>{gVals[c.id]=c.val;return `<div class="ctrl"><label>${ar?(c.ar||c.id):(c.en||c.id)}<output id="go_${c.id}">${c.val}</output></label><input id="gi_${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}"></div>`;}).join('');
+  g.controls.forEach(c=>{$('gi_'+c.id).oninput=e=>{gVals[c.id]=+e.target.value;$('go_'+c.id).textContent=gVals[c.id];updGen();};});
+  updGen();
+}
+window._sg=i=>{gIdx=i;initGens();};
+function updGen(){
+  const g=GENS[gIdx], ar=LANG==='ar';
+  let Vout=0, fOut=50, Pout=0, eq='';
+  if(g.id==='sync_cyl'){Vout=40*gVals.If*(gVals.rpm/3000);fOut=gVals.rpm/60;Pout=gVals.load*1.2;eq=`E = 4.44 · f · N · Φ = ${fmt(Vout,1)} V`;}
+  else if(g.id==='sync_sal'){Vout=36*gVals.If*(gVals.rpm/375);fOut=gVals.rpm*8/60;Pout=gVals.load*0.95;eq=`f = (p·n)/120 = ${fmt(fOut,1)} Hz | V = ${fmt(Vout,1)} V`;}
+  else if(g.id==='ind_gen'){const s=(1500-gVals.rpm)/1500;Vout=380+gVals.cap*0.8;fOut=50;Pout=Math.abs(s)*1800;eq=`Slip s = ${(s*100).toFixed(2)}% (Generating!)`;}
+  else if(g.id==='dc_gen'){Vout=0.065*gVals.rpm*gVals.If;fOut=0;const I=Vout/gVals.Rload;Pout=Vout*I/1000;eq=`Eg = K·Φ·n = ${fmt(Vout,1)} V | I = ${fmt(I,1)} A`;}
+  else{Vout=0.42*gVals.rpm*(1-gVals.load*0.0012);fOut=gVals.rpm/30;Pout=gVals.load*1.1;eq=`E = Ke · ω = ${fmt(Vout,1)} V`;}
+  $('gMetrics').innerHTML=[[ar?'الجهد الخارج':'Output V',fmt(Vout,1),'V'],[ar?'التردد f':'Freq f',fmt(fOut,1),'Hz'],[ar?'القدرة P':'Power P',fmt(Pout,1),'kW'],[ar?'الحالة':'Status',ar?'نشط':'Active','']].map(x=>`<div class="m"><small>${x[0]}</small><strong>${x[1]}</strong> <span>${x[2]}</span></div>`).join('');
+  $('gEquations').innerHTML=`<div class="eq"><b>${ar?'المعادلة الحاكمة':'Governing Equation'}</b>${eq}</div>`;
+  $('gStatus').textContent=ar?'المولد يعمل بحالة استقرار.':'Generator running stably.';
+  const cv=$('genCurve'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height; ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#63e0a2'; ctx.lineWidth=2.6; ctx.beginPath();
+  for(let i=0;i<=60;i++){const x=25+(i/60)*(w-50),y=h-25-(g.id==='dc_gen'?(0.85-0.45*(i/60)):Math.sin((i/60)*Math.PI*0.9))*(h-50);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);} ctx.stroke();
+}
+function drawGenAnim(dt){
+  const g=GENS[gIdx]; gAng+=dt*(gVals.rpm/600)*1.2;
+  const cv=$('genAnatomy'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height; ctx.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2,R=130, txtCol=getComputedStyle(document.body).getPropertyValue('--txt');
+  ctx.strokeStyle='#2c4c6e';ctx.lineWidth=22;ctx.beginPath();ctx.arc(cx,cy,R+11,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.fillStyle='#4cd8ff55';ctx.fillRect(R-12,-8,14,16);ctx.restore();}
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(gAng);
+  const poles=g.id==='sync_sal'?8:(g.id==='pmsg'?6:2);
+  for(let i=0;i<poles;i++){const a=i*(Math.PI*2/poles);ctx.fillStyle=i%2===0?'#ff6675':'#4cd8ff';ctx.save();ctx.rotate(a);ctx.fillRect(-16,-84,32,84);ctx.restore();}
+  ctx.fillStyle='#ffb354';ctx.beginPath();ctx.arc(0,0,26,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  ctx.fillStyle=txtCol; ctx.font='bold 11px system-ui'; ctx.textAlign='center';
+  ctx.fillText('STATOR',cx,24); ctx.fillText(`ROTOR (${poles} Poles)`,cx,h-14);
+}
+
+// ================= 3) المسائل المكتوبة الكاملة (استُعيدت بالكامل!) =================
+let pConn='Y', pVals={VL:400,f:50,p:4,s:0.04,R1:0.35,R2:0.25,X2:0.55,If:5.5,delta:25,Xs:1.2,Vdc:120,Ia:18,Ra:0.6,Phi:1.0,P_kw:500,pf1:0.72,pf2:0.95,f_cap:50,V_cap:11000};
+const pDefs={
+  ind:[
+    {id:'VL',ar:'الجهد الخطي VL (V)',en:'Line Voltage VL (V)',min:200,max:690,step:10,val:400},
+    {id:'f',ar:'التردد f (Hz)',en:'Frequency f (Hz)',min:25,max:60,step:1,val:50},
+    {id:'p',ar:'عدد الأقطاب p',en:'Poles p',min:2,max:8,step:2,val:4},
+    {id:'s',ar:'الانزلاق s (Slip)',en:'Slip s',min:0.01,max:0.25,step:0.01,val:0.04},
+    {id:'R1',ar:'مقاومة الثابت R1 (Ω)',en:'Stator R1 (Ω)',min:0.05,max:1.5,step:0.05,val:0.35},
+    {id:'R2',ar:'مقاومة الدوار R2 (Ω)',en:'Rotor R2 (Ω)',min:0.05,max:1.5,step:0.05,val:0.25},
+    {id:'X2',ar:'مفاعلة الدوار X2 (Ω)',en:'Rotor X2 (Ω)',min:0.2,max:2.5,step:0.05,val:0.55}
+  ],
+  sync:[
+    {id:'VL',ar:'الجهد الخطي VL (V)',en:'Line Voltage VL (V)',min:220,max:690,step:10,val:400},
+    {id:'f',ar:'التردد f (Hz)',en:'Frequency f (Hz)',min:40,max:60,step:1,val:50},
+    {id:'p',ar:'عدد الأقطاب p',en:'Poles p',min:2,max:8,step:2,val:4},
+    {id:'If',ar:'تيار الإثارة If (A)',en:'Field If (A)',min:2,max:10,step:0.2,val:5.5},
+    {id:'delta',ar:'زاوية الحمل δ (°)',en:'Load Angle δ (°)',min:5,max:75,step:1,val:25},
+    {id:'Xs',ar:'المفاعلة التزامنية Xs (Ω)',en:'Sync Reactance Xs (Ω)',min:0.4,max:3.0,step:0.1,val:1.2}
+  ],
+  dc:[
+    {id:'Vdc',ar:'جهد المصدر DC (V)',en:'DC Voltage V (V)',min:24,max:400,step:6,val:120},
+    {id:'Ia',ar:'تيار المنتج Ia (A)',en:'Armature Ia (A)',min:2,max:60,step:1,val:18},
+    {id:'Ra',ar:'مقاومة المنتج Ra (Ω)',en:'Armature Ra (Ω)',min:0.1,max:2.5,step:0.05,val:0.6},
+    {id:'Phi',ar:'الفيض النسبي Φ',en:'Relative Flux Φ',min:0.4,max:1.6,step:0.05,val:1.0}
+  ],
+  capbank:[
+    {id:'P_kw',ar:'القدرة الفعالة للحمل P (kW)',en:'Load Power P (kW)',min:100,max:5000,step:50,val:500},
+    {id:'pf1',ar:'معامل القدرة الابتدائي pf1',en:'Initial PF1',min:0.5,max:0.88,step:0.01,val:0.72},
+    {id:'pf2',ar:'معامل القدرة المطلوب pf2',en:'Target PF2',min:0.85,max:0.99,step:0.01,val:0.95},
+    {id:'V_cap',ar:'الجهد الخطي VL (V)',en:'Line Voltage VL (V)',min:400,max:33000,step:200,val:11000}
+  ]
+};
+function buildProblemControls(){
+  const m=$('p_motor').value, ar=LANG==='ar';
+  $('connWrap').style.display=(m==='dc')?'none':'block';
+  $('p_controls').innerHTML=pDefs[m].map(c=>`<div class="ctrl"><label>${ar?c.ar:c.en}<output id="po_${c.id}">${pVals[c.id]}</output></label><input id="pi_${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${pVals[c.id]}"></div>`).join('');
+  pDefs[m].forEach(c=>{$('pi_'+c.id).oninput=e=>{pVals[c.id]=+e.target.value;$('po_'+c.id).textContent=pVals[c.id];solveProblem();};});
+  solveProblem();
+}
+$('p_motor').onchange=buildProblemControls;
+$('btnStar').onclick=()=>{pConn='Y';$('btnStar').classList.add('active');$('btnDelta').classList.remove('active');solveProblem();};
+$('btnDelta').onclick=()=>{pConn='D';$('btnDelta').classList.add('active');$('btnStar').classList.remove('active');solveProblem();};
+
+function solveProblem(){
+  const m=$('p_motor').value, s3=Math.sqrt(3), ar=LANG==='ar';
+  $('connTitle').textContent=m==='dc'?'DC':(pConn==='Y'?(ar?'ستار Y':'Star Y'):(ar?'دلتا Δ':'Delta Δ'));
+  let txt='', met=[], st=[], stat='';
+  if(m==='ind'){
+    const Vph=pConn==='Y'?pVals.VL/s3:pVals.VL, ns=120*pVals.f/pVals.p, ws=2*Math.PI*ns/60, nr=ns*(1-pVals.s);
+    const Z_r=pVals.R1+pVals.R2/pVals.s, Z_i=0.65+pVals.X2, Zmag=Math.hypot(Z_r,Z_i);
+    const Iph=Vph/Zmag, IL=pConn==='Y'?Iph:Iph*s3, pf=Z_r/Zmag, Pin=3*Vph*Iph*pf/1000, T=(3*Iph*Iph*(pVals.R2/pVals.s))/ws;
+    txt=ar?`<b>نص المسألة:</b> محرك حثي ثلاثي الطور موصل <b>${pConn==='Y'?'ستار (Y)':'دلتا (Δ)'}</b>، عدد أقطابه <b>${pVals.p}</b>، يعمل على جهد خطي <b>${pVals.VL} V</b> وتردد <b>${pVals.f} Hz</b>. إذا كانت <b>R1=${pVals.R1} Ω</b>، <b>R2=${pVals.R2} Ω</b>، <b>X2=${pVals.X2} Ω</b>، والانزلاق <b>s=${pVals.s}</b>؛ احسب جهد الطور، تيار الخط، معامل القدرة، القدرة الداخلة، سرعة الدوار، والعزم الكهرومغناطيسي.`
+          :`<b>Problem:</b> A 3-phase <b>${pConn==='Y'?'Star (Y)':'Delta (Δ)'}</b>-connected <b>${pVals.p}-pole</b> induction motor runs at <b>VL=${pVals.VL} V</b>, <b>f=${pVals.f} Hz</b>. Given <b>R1=${pVals.R1} Ω</b>, <b>R2=${pVals.R2} Ω</b>, <b>X2=${pVals.X2} Ω</b> and slip <b>s=${pVals.s}</b>; find Vφ, IL, PF, Pin, rotor speed, and electromagnetic torque.`;
+    met=[['Vφ',fmt(Vph,1),'V'],['IL',fmt(IL,1),'A'],['PF',fmt(pf,2),'Lag'],['Pin',fmt(Pin,2),'kW'],['T',fmt(T,1),'N·m'],['nr',fmt(nr,0),'rpm']];
+    st=[
+      ['cyan',ar?'الخطوة 1 — تحويل التوصيلة':'Step 1 — Connection Conversion',`<span class="math">Vφ = ${pConn==='Y'?'VL/√3':'VL'} = ${fmt(Vph,2)} V  |  IL = ${pConn==='Y'?'Iφ':'√3·Iφ'} = ${fmt(IL,2)} A</span>`],
+      ['orange',ar?'الخطوة 2 — المعاوقة والتيار':'Step 2 — Impedance & Current',`<span class="math">|Zφ| = ${fmt(Zmag,2)} Ω  ⇒  Iφ = Vφ/|Zφ| = ${fmt(Iph,2)} A  |  PF = ${fmt(pf,3)}</span>`],
+      ['green',ar?'الخطوة 3 — السرعة والعزم':'Step 3 — Speed & Torque',`<span class="math">ns = ${fmt(ns,0)} rpm  |  nr = ${fmt(nr,0)} rpm  |  T = ${fmt(T,2)} N·m</span>`]
+    ];
+    stat=ar?'تبديل التوصيلة من ستار إلى دلتا يرفع العزم وتيار الخط 3 أضعاف!':'Switching from Star to Delta triples starting torque and line current!';
+  } else if(m==='sync'){
+    const Vph=pConn==='Y'?pVals.VL/s3:pVals.VL, ns=120*pVals.f/pVals.p, E=42*pVals.If*(pVals.f/50), dRad=pVals.delta*Math.PI/180;
+    const P=(3*Vph*E/pVals.Xs)*Math.sin(dRad)/1000, Q=(3*Vph*(Vph-E*Math.cos(dRad))/pVals.Xs)/1000;
+    const S_kVA=Math.hypot(P,Q), Iph=(S_kVA*1000)/(3*Vph), IL=pConn==='Y'?Iph:Iph*s3;
+    txt=ar?`<b>نص المسألة:</b> محرك تزامني ثلاثي الطور موصل <b>${pConn==='Y'?'ستار (Y)':'دلتا (Δ)'}</b>، يعمل على <b>VL=${pVals.VL} V</b> وتردد <b>${pVals.f} Hz</b> بمفاعلة <b>Xs=${pVals.Xs} Ω</b>، وتيار إثارة <b>If=${pVals.If} A</b> وزاوية حمل <b>δ=${pVals.delta}°</b>. احسب Vφ و Ea و P و Q و IL.`
+          :`<b>Problem:</b> A 3-phase <b>${pConn==='Y'?'Star (Y)':'Delta (Δ)'}</b> synchronous motor runs at <b>VL=${pVals.VL} V</b>, <b>f=${pVals.f} Hz</b>, <b>Xs=${pVals.Xs} Ω</b>, <b>If=${pVals.If} A</b>, and load angle <b>δ=${pVals.delta}°</b>. Find Vφ, Ea, P, Q, and IL.`;
+    met=[['Vφ',fmt(Vph,1),'V'],['Ea',fmt(E,1),'V'],['IL',fmt(IL,1),'A'],['P',fmt(P,2),'kW'],['Q',fmt(Q,2),Q<0?'Lead':'Lag'],['ns',fmt(ns,0),'rpm']];
+    st=[
+      ['cyan',ar?'الخطوة 1 — جهد الطور':'Step 1 — Phase Voltage',`<span class="math">Vφ = ${fmt(Vph,2)} V  |  IL = ${fmt(IL,2)} A</span>`],
+      ['orange',ar?'الخطوة 2 — القدرة الفعالة P':'Step 2 — Active Power P',`<span class="math">P = (3·Vφ·Ea/Xs)·sin(${pVals.delta}°) = ${fmt(P,2)} kW</span>`],
+      ['green',ar?'الخطوة 3 — القدرة التفاعلية Q':'Step 3 — Reactive Power Q',`<span class="math">Q = ${fmt(Q,2)} kvar (${Q<0?(ar?'مفرط الإثارة':'Over-excited'):(ar?'ناقص الإثارة':'Under-excited')})</span>`]
+    ];
+    stat=ar?`السرعة التزامنية ثابتة عند ${fmt(ns,0)} rpm.`:`Synchronous speed locked at ${fmt(ns,0)} rpm.`;
+  } else if(m==='dc'){
+    const Eb=Math.max(0,pVals.Vdc-pVals.Ia*pVals.Ra), Pin=pVals.Vdc*pVals.Ia/1000, Pout=Eb*pVals.Ia/1000;
+    const eff=Pin>0?(Pout/Pin)*100:0, T=1.1*pVals.Phi*pVals.Ia, rpm=(Eb/Math.max(0.2,pVals.Phi))*8.5;
+    txt=ar?`<b>نص المسألة:</b> محرك تيار مستمر (DC) يُغذى من <b>V=${pVals.Vdc} V</b>، يسحب <b>Ia=${pVals.Ia} A</b> بمقاومة منتج <b>Ra=${pVals.Ra} Ω</b> وفيض نسبي <b>Φ=${pVals.Phi}</b>. احسب Eb و Pin و Pout والكفاءة والعزم والسرعة.`
+          :`<b>Problem:</b> A DC motor supplied by <b>V=${pVals.Vdc} V</b> draws <b>Ia=${pVals.Ia} A</b> with armature resistance <b>Ra=${pVals.Ra} Ω</b> and relative flux <b>Φ=${pVals.Phi}</b>. Find Eb, Pin, Pout, efficiency, torque, and speed.`;
+    met=[['Eb',fmt(Eb,1),'V'],['Pin',fmt(Pin,2),'kW'],['Pout',fmt(Pout,2),'kW'],['η',fmt(eff,1),'%'],['T',fmt(T,1),'N·m'],['n',fmt(rpm,0),'rpm']];
+    st=[
+      ['cyan',ar?'الخطوة 1 — القوة الدافعة العكسية':'Step 1 — Back EMF',`<span class="math">Eb = V − Ia·Ra = ${fmt(Eb,2)} V</span>`],
+      ['orange',ar?'الخطوة 2 — القدرة والكفاءة':'Step 2 — Power & Efficiency',`<span class="math">Pin = ${fmt(Pin,2)} kW  |  Pout = ${fmt(Pout,2)} kW  |  η = ${fmt(eff,1)}%</span>`],
+      ['green',ar?'الخطوة 3 — العزم والسرعة':'Step 3 — Torque & Speed',`<span class="math">T = ${fmt(T,2)} N·m  |  n = ${fmt(rpm,0)} rpm</span>`]
+    ];
+    stat=ar?'تم حساب الفواقد النحاسية Ia²Ra بنجاح.':'Copper losses Ia²Ra included.';
+  } else {
+    const phi1=Math.acos(pVals.pf1), phi2=Math.acos(pVals.pf2);
+    const Qc=Math.max(0,pVals.P_kw*(Math.tan(phi1)-Math.tan(phi2)));
+    const Vph=pConn==='Y'?pVals.V_cap/s3:pVals.V_cap;
+    const C=((Qc*1000)/(3*2*Math.PI*50*Vph*Vph))*1e6;
+    const IL=(Qc*1000)/(s3*pVals.V_cap);
+    txt=ar?`<b>نص المسألة:</b> مصنع/محطة تسحب قدرة <b>P=${pVals.P_kw} kW</b> بمعامل قدرة ابتدائي <b>PF1=${pVals.pf1}</b> على جهد <b>VL=${pVals.V_cap} V</b>. يراد رفع معامل القدرة إلى <b>PF2=${pVals.pf2}</b> باستخدام <b>بنك مكثفات توازي (Shunt Capacitor Bank)</b> موصل <b>${pConn==='Y'?'ستار (Y)':'دلتا (Δ)'}</b>؛ احسب Qc و C لكل طور وتيار الخط.`
+          :`<b>Problem:</b> A plant draws <b>P=${pVals.P_kw} kW</b> at <b>PF1=${pVals.pf1}</b> lagging on <b>VL=${pVals.V_cap} V</b>. Raise PF to <b>PF2=${pVals.pf2}</b> using a <b>${pConn==='Y'?'Star (Y)':'Delta (Δ)'} Shunt Capacitor Bank</b>. Find Qc (kVAR), C per phase (µF), and bank line current.`;
+    met=[['Qc',fmt(Qc,1),'kVAR'],['C/phase',fmt(C,2),'µF'],['Vφ',fmt(Vph,0),'V'],['IL',fmt(IL,2),'A'],['PF1',pVals.pf1,'Lag'],['PF2',pVals.pf2,'Target']];
+    st=[
+      ['cyan',ar?'الخطوة 1 — القدرة التعويضية':'Step 1 — Required kVAR',`<span class="math">Qc = P·(tan φ1 − tan φ2) = ${fmt(Qc,2)} kVAR</span>`],
+      ['orange',ar?'الخطوة 2 — سعة المكثف':'Step 2 — Capacitance per Phase',`<span class="math">Vφ = ${fmt(Vph,1)} V  ⇒  C = ${fmt(C,2)} µF</span>`],
+      ['green',ar?'الخطوة 3 — مقارنة دلتا / ستار':'Step 3 — Delta vs Star',ar?'في دلتا (Δ) تقل السعة المطلوبة لكل مكثف إلى الثلث، لكن العزل يتحمل كامل الجهد الخطي.':'Delta requires 1/3 the capacitance per unit compared to Star, at full line voltage rating.']
+    ];
+    stat=ar?'بنك المكثفات يخفض التيار الكلي والفواقد النحاسية.':'Capacitor bank reduces line current and I²R losses.';
+  }
+  $('p_text').innerHTML=txt;
+  $('p_metrics').innerHTML=met.map(x=>`<div class="m"><small>${x[0]}</small><strong>${x[1]}</strong> <span>${x[2]}</span></div>`).join('');
+  $('p_steps').innerHTML=st.map(s=>`<div class="step ${s[0]}"><b>${s[1]}</b>${s[2]}</div>`).join('');
+  $('p_status').textContent=stat;
+  drawConn(); drawProbCurve();
+}
+function drawConn(){
+  const cv=$('connCanvas'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height; ctx.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2+6,m=$('p_motor').value,txtCol=getComputedStyle(document.body).getPropertyValue('--txt');
+  ctx.lineWidth=3.5; ctx.font='bold 12px system-ui'; ctx.textAlign='center';
+  if(m==='dc'){
+    ctx.strokeStyle='#ffb354'; ctx.strokeRect(cx-110,cy-60,220,120);
+    ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--panel');
+    ctx.beginPath(); ctx.arc(cx+110,cy,32,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=txtCol; ctx.fillText('M (Armature)',cx+110,cy+4); ctx.fillText(`Ra=${pVals.Ra}Ω`,cx,cy-72); return;
+  }
+  if(pConn==='Y'){
+    [[cx,cy-82],[cx-92,cy+66],[cx+92,cy+66]].forEach((p,i)=>{
+      ctx.strokeStyle='#4cd8ff'; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(p[0],p[1]); ctx.stroke();
+      ctx.fillStyle='#ffb354'; ctx.beginPath(); ctx.arc(p[0],p[1],8,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=txtCol; ctx.fillText(['L1 (A)','L2 (B)','L3 (C)'][i],p[0],p[1]+(i===0?-16:22));
+    });
+    ctx.fillStyle='#63e0a2'; ctx.beginPath(); ctx.arc(cx,cy,8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#4cd8ff'; ctx.fillText('Vφ = VL / √3   |   Iφ = IL',cx,26);
+  } else {
+    const p1=[cx,cy-82],p2=[cx-98,cy+68],p3=[cx+98,cy+68];
+    ctx.strokeStyle='#ffb354'; ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.closePath(); ctx.stroke();
+    [p1,p2,p3].forEach((p,i)=>{ctx.fillStyle='#4cd8ff';ctx.beginPath();ctx.arc(p[0],p[1],8,0,Math.PI*2);ctx.fill();ctx.fillStyle=txtCol;ctx.fillText(['L1 (A)','L2 (B)','L3 (C)'][i],p[0],p[1]+(i===0?-16:22));});
+    ctx.fillStyle='#ffb354'; ctx.fillText('Vφ = VL   |   IL = √3 · Iφ',cx,26);
+  }
+}
+function drawProbCurve(){
+  const cv=$('probCurve'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height; ctx.clearRect(0,0,w,h);
+  const pad=30,pw=w-pad*2,ph=h-pad*2,m=$('p_motor').value;
+  ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line'); ctx.strokeRect(pad,pad,pw,ph);
+  const draw=(fn,col,dash=[])=>{ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.setLineDash(dash);ctx.beginPath();for(let i=0;i<=80;i++){const x=pad+(i/80)*pw,y=h-pad-fn(i/80)*ph*0.86;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.setLineDash([]);};
+  if(m==='ind'){draw(x=>Math.sin(Math.pow(x,2)*Math.PI),'#ffb354',pConn==='Y'?[5,4]:[]);draw(x=>Math.sin(Math.pow(x,2)*Math.PI)/3,'#4cd8ff',pConn==='D'?[5,4]:[]);}
+  else if(m==='capbank'){draw(x=>0.3+0.6*x,'#63e0a2');}
+  else{draw(x=>Math.sin(x*Math.PI),'#4cd8ff');}
+}
+
+// ================= 4) تشريح المحركات المفصل (Stator & Rotor) =================
+const MOTORS=[
+  {id:'induction',ar:'1. الحثي',en:'1. Induction',controls:[{id:'V',lbl:'V',min:100,max:480,step:10,val:400},{id:'f',lbl:'f (Hz)',min:15,max:75,step:1,val:50},{id:'s',lbl:'Slip s',min:.01,max:.9,step:.01,val:.04}],
+   physAr:'يمر تيار ثلاثي الطور في مجاري الثابت (Stator Slots) فيولّد مجالاً مغناطيسياً دواراً بسرعة تزامنية ns. يقطع هذا المجال قضبان الألمنيوم/النحاس في القفص السنجابي للدوار (Rotor) فيستحث فيها تياراً وعزماً دوّاراً.',
+   physEn:'3-phase current in the stator slots creates a rotating magnetic field at ns. It cuts the squirrel-cage rotor bars, inducing current and torque.',
+   partsAr:'<b>الثابت (Stator):</b> قلب حديدي مصفّح بمجاري داخلية تحمل ملفات الأطوار الثلاثة (A, B, C).<br><b>الدوار (Rotor):</b> قفص سنجابي من قضبان الألمنيوم أو النحاس موصولة بحلقتي قصر.<br><b>فجوة الهواء (Air Gap):</b> فراغ دقيق يفصل الثابت عن الدوار.',
+   partsEn:'<b>Stator:</b> Laminated iron core with inner slots carrying 3-phase windings (A, B, C).<br><b>Rotor:</b> Squirrel-cage aluminum/copper bars shorted by end rings.<br><b>Air Gap:</b> Small precision gap separating stator and rotor.',
+   pcAr:'<b>المميزات:</b> متين، رخيص، صيانة شبه معدومة.<br><b>العيوب:</b> تيار بدء مرتفع ويحتاج VFD لتنظيم السرعة.',
+   pcEn:'<b>Pros:</b> Rugged, cheap, very low maintenance.<br><b>Cons:</b> High starting current; needs VFD for speed control.'},
+  {id:'sync',ar:'2. التزامني',en:'2. Synchronous',controls:[{id:'f',lbl:'f (Hz)',min:30,max:70,step:1,val:50},{id:'delta',lbl:'δ (°)',min:0,max:80,step:1,val:25}],
+   physAr:'يدور الدوار بنفس سرعة المجال المغناطيسي للثابت تماماً (بدون انزلاق). زيادة الحمل تظهر كزاوية تأخر مغناطيسي δ.',
+   physEn:'Rotor locks magnetically to the rotating stator field and spins at exact synchronous speed (zero slip).',
+   partsAr:'<b>الثابت (Stator):</b> ملفات ثلاثية الطور.<br><b>الدوار (Rotor):</b> أقطاب بارزة أو أسطوانية مغذاة بـ DC مع حلقات انزلاق.',
+   partsEn:'<b>Stator:</b> 3-phase AC windings.<br><b>Rotor:</b> Salient/cylindrical DC-excited poles with slip rings.',
+   pcAr:'<b>المميزات:</b> سرعة ثابتة وتحكم بمعامل القدرة.<br><b>العيوب:</b> لا يبدأ ذاتياً وتكلفة صيانة أعلى.',
+   pcEn:'<b>Pros:</b> Exact constant speed & PF control.<br><b>Cons:</b> Not self-starting; higher maintenance.'},
+  {id:'dc',ar:'3. DC بفرش',en:'3. Brushed DC',controls:[{id:'V',lbl:'V',min:24,max:240,step:6,val:120}],
+   physAr:'يعكس المبدل (Commutator) والفرش الكربونية اتجاه التيار في ملفات المنتج كل نصف دورة لإبقاء العزم في اتجاه واحد.',
+   physEn:'Commutator segments and carbon brushes reverse armature current every half-turn for unidirectional torque.',
+   partsAr:'<b>الثابت (Stator):</b> أقطاب مغناطيسية ثابتة (N/S).<br><b>الدوار (Rotor):</b> قلب المنتج مع مبدل نحاسي مجزأ وفرش كربونية.',
+   partsEn:'<b>Stator:</b> Stationary N/S magnetic poles.<br><b>Rotor:</b> Armature core with segmented copper commutator & carbon brushes.',
+   pcAr:'<b>المميزات:</b> عزم بدء عالٍ جداً وتحكم خطي.<br><b>العيوب:</b> تآكل الفرش والشرارات.',
+   pcEn:'<b>Pros:</b> Very high starting torque & linear speed.<br><b>Cons:</b> Brush wear & sparking.'},
+  {id:'bldc',ar:'4. BLDC/PMSM',en:'4. BLDC/PMSM',controls:[{id:'freq',lbl:'f (Hz)',min:10,max:120,step:2,val:40}],
+   physAr:'يستبدل المبدل والفرش بإنفرتر إلكتروني ينشّط ملفات الثابت بالتتابع لجذب مغناطيس الدوار الدائم.',
+   physEn:'An electronic inverter replaces brushes, energizing stator coils sequentially to pull the permanent-magnet rotor.',
+   partsAr:'<b>الثابت:</b> ملفات نحاسية مركزة.<br><b>الدوار:</b> مغناطيس دائم فائق القوة (NdFeB).',
+   partsEn:'<b>Stator:</b> Concentrated copper coils.<br><b>Rotor:</b> Strong permanent magnets (NdFeB).',
+   pcAr:'<b>المميزات:</b> أعلى كفاءة وهدوء.<br><b>العيوب:</b> يحتاج دائماً لمتحكم/إنفرتر.',
+   pcEn:'<b>Pros:</b> Highest efficiency & silent operation.<br><b>Cons:</b> Always requires controller.'},
+  {id:'srm',ar:'5. SRM/خطوي',en:'5. SRM/Stepper',controls:[{id:'stepRate',lbl:'Step/s',min:1,max:20,step:1,val:4}],
+   physAr:'دوار فولاذي بارز بدون ملفات أو مغناطيس ينجذب للقطب المنشّط لتقليل الممانعة المغناطيسية.',
+   physEn:'Salient steel rotor with no windings/magnets aligns with energized stator poles to minimize reluctance.',
+   partsAr:'<b>الثابت:</b> أقطاب بارزة بملفات مركزة.<br><b>الدوار:</b> فولاذ صفائحي بأسنان بارزة فقط.',
+   partsEn:'<b>Stator:</b> Salient poles with concentrated coils.<br><b>Rotor:</b> Pure laminated steel teeth.',
+   pcAr:'<b>المميزات:</b> أمتن وأرخص دوار.<br><b>العيوب:</b> تموج عزمي وضوضاء.',
+   pcEn:'<b>Pros:</b> Rugged & lowest-cost rotor.<br><b>Cons:</b> Torque ripple & noise.'},
+  {id:'universal',ar:'6. العام AC/DC',en:'6. Universal AC/DC',controls:[{id:'V',lbl:'V',min:50,max:240,step:10,val:220}],
+   physAr:'توصيل توالٍ بين الثابت والمنتج يجعل اتجاه العزم ثابتاً حتى عند انعكاس التيار المتناوب.',
+   physEn:'Series connection of stator and armature keeps torque unidirectional on both AC and DC.',
+   partsAr:'<b>الثابت والدوار:</b> كلاهما من الفولاذ الصفائحي مع مبدل وفرش.',
+   partsEn:'<b>Stator & Rotor:</b> Both fully laminated steel with commutator & brushes.',
+   pcAr:'<b>المميزات:</b> سرعات فائقة بحجم صغير.<br><b>العيوب:</b> ضوضاء وتآكل فرش.',
+   pcEn:'<b>Pros:</b> Extreme speed in compact size.<br><b>Cons:</b> Noise & brush wear.'}
+];
+let mIdx=0, infoTab='physics', mVals={}, aField=0, aRotor=0, lastT=performance.now();
+function initLab(){
+  const m=MOTORS[mIdx], ar=LANG==='ar';
+  $('mTabs').innerHTML=MOTORS.map((x,i)=>`<button class="${i===mIdx?'active':''}" onclick="window._sm(${i})">${ar?x.ar:x.en}</button>`).join('');
+  mVals={}; $('mControls').innerHTML=m.controls.map(c=>{mVals[c.id]=c.val;return `<div class="ctrl"><label>${c.lbl}<output id="mo_${c.id}">${c.val}</output></label><input id="mi_${c.id}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}"></div>`;}).join('');
+  m.controls.forEach(c=>{$('mi_'+c.id).oninput=e=>{mVals[c.id]=+e.target.value;$('mo_'+c.id).textContent=mVals[c.id];updLab();};});
+  updLab(); renderInfo();
+}
+window._sm=i=>{mIdx=i;initLab();};
+function renderInfo(){
+  const m=MOTORS[mIdx], ar=LANG==='ar';
+  document.querySelectorAll('#infoTabs button').forEach(b=>b.classList.toggle('active',b.dataset.t===infoTab));
+  $('infoBody').innerHTML=infoTab==='physics'?(ar?m.physAr:m.physEn):(infoTab==='parts'?(ar?m.partsAr:m.partsEn):(ar?m.pcAr:m.pcEn));
+}
+document.querySelectorAll('#infoTabs button').forEach(b=>{b.onclick=()=>{infoTab=b.dataset.t;renderInfo();};});
+function updLab(){
+  const m=MOTORS[mIdx], ar=LANG==='ar';
+  $('mMetrics').innerHTML=[[ar?'النوع':'Type',ar?m.ar:m.en],[ar?'الحالة':'State',ar?'يعمل':'Running'],[ar?'الدقة':'Detail',ar?'كامل':'Full']].map(x=>`<div class="m"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+  $('mEquations').innerHTML=`<div class="eq"><b>${ar?'مبدأ العمل':'Principle'}</b>${ar?m.physAr.slice(0,95)+'…':m.physEn.slice(0,95)+'…'}</div>`;
+  $('mBehavior').innerHTML=ar?m.pcAr:m.pcEn;
+  const cv=$('charCurve'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height; ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#4cd8ff'; ctx.lineWidth=2.5; ctx.beginPath();
+  for(let i=0;i<=60;i++){const x=20+(i/60)*(w-40),y=h-20-Math.sin(i/60*Math.PI)*(h-40);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);} ctx.stroke();
+}
+function drawAnatomy(dt){
+  const cv=$('anatomy'),ctx=cv.getContext('2d'),w=cv.width,h=cv.height; if(!w||!h)return; ctx.clearRect(0,0,w,h);
+  const cx=w/2, cy=h/2, R_out=152, R_in=116, R_rot=92, m=MOTORS[mIdx];
+  const txtCol=getComputedStyle(document.body).getPropertyValue('--txt');
+  if(!$('pauseSim').checked){
+    if(m.id==='induction'){aField+=dt*2.4*((mVals.f||50)/50);aRotor+=dt*2.4*((mVals.f||50)/50)*(1-(mVals.s||0.04));}
+    else if(m.id==='sync'){aField+=dt*2.1*((mVals.f||50)/50);aRotor=aField-(mVals.delta||25)*Math.PI/180;}
+    else{aRotor+=dt*2.2;aField+=dt*2.2;}
+  }
+  // 1) هيكل الثابت (Stator Frame)
+  ctx.fillStyle='#1b324b'; ctx.beginPath(); ctx.arc(cx,cy,R_out,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#4cd8ff'; ctx.lineWidth=2; ctx.stroke();
+  // مجاري وملفات الثابت (12 Slot Windings)
+  ctx.fillStyle='#050e1a'; ctx.beginPath(); ctx.arc(cx,cy,R_in,0,Math.PI*2); ctx.fill();
+  const phaseCols=['#ff6675','#63e0a2','#ffb354'];
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(a);
+    const intensity=0.35+0.65*(0.5+0.5*Math.cos(a-aField));
+    ctx.fillStyle=phaseCols[i%3]; ctx.globalAlpha=intensity;
+    ctx.fillRect(R_in-4,-11,22,22);
+    ctx.globalAlpha=1; ctx.strokeStyle='#edf5ff33'; ctx.strokeRect(R_in-4,-11,22,22);
+    ctx.restore();
+  }
+  // 2) خطوط الفيض المغناطيسي عبر فجوة الهواء
+  if($('showFlux').checked){
+    ctx.strokeStyle='rgba(76,216,255,0.45)'; ctx.lineWidth=1.8; ctx.setLineDash([4,4]);
+    for(let k=0;k<4;k++){
+      const fa=aField+k*Math.PI/2;
+      ctx.beginPath(); ctx.moveTo(cx+Math.cos(fa)*(R_in-4),cy+Math.sin(fa)*(R_in-4));
+      ctx.lineTo(cx+Math.cos(fa)*(R_rot+4),cy+Math.sin(fa)*(R_rot+4)); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  // 3) الدوار (Rotor) حسب نوع المحرك
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(aRotor);
+  if(m.id==='induction'){
+    ctx.fillStyle='#2a3f57'; ctx.beginPath(); ctx.arc(0,0,R_rot,0,Math.PI*2); ctx.fill();
+    for(let b=0;b<16;b++){const ba=b*Math.PI/8;ctx.fillStyle='#ffb354';ctx.beginPath();ctx.arc(Math.cos(ba)*(R_rot-10),Math.sin(ba)*(R_rot-10),6,0,Math.PI*2);ctx.fill();}
+  } else if(m.id==='sync'||m.id==='bldc'){
+    for(let p=0;p<4;p++){const pa=p*Math.PI/2;ctx.save();ctx.rotate(pa);ctx.fillStyle=p%2===0?'#ff6675':'#4cd8ff';ctx.fillRect(-20,-R_rot,40,R_rot);ctx.restore();}
+  } else if(m.id==='srm'){
+    ctx.fillStyle='#7c92aa';
+    for(let t=0;t<6;t++){ctx.save();ctx.rotate(t*Math.PI/3);ctx.fillRect(-14,-R_rot,28,R_rot);ctx.restore();}
+  } else {
+    ctx.fillStyle='#3b526b'; ctx.beginPath(); ctx.arc(0,0,R_rot,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#ffb354'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(0,0,34,0,Math.PI*2); ctx.stroke();
+    for(let s=0;s<8;s++){const sa=s*Math.PI/4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(sa)*34,Math.sin(sa)*34);ctx.stroke();}
+  }
+  ctx.fillStyle='#050e1a'; ctx.beginPath(); ctx.arc(0,0,18,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#ffe066'; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.restore();
+
+  // 4) تسميات واضحة للثابت والدوار
+  if($('showLabels').checked){
+    ctx.fillStyle=txtCol; ctx.font='bold 12px system-ui'; ctx.textAlign='center';
+    ctx.fillText('STATOR (الثابت والملفات)',cx,22);
+    ctx.fillText('ROTOR (الدوار)  |  Shaft',cx,h-14);
+  }
+}
+
+applyLang();
+function anim(now){
+  try{
+    const dt=Math.min((now-lastT)/1000,.04); lastT=now;
+    drawNet(dt); drawGenAnim(dt); drawAnatomy(dt);
+  }catch(e){console.warn(e);}
+  requestAnimationFrame(anim);
+}
+requestAnimationFrame(anim);
+})();
+</script>
+</body>
+</html>
